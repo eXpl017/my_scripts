@@ -1,83 +1,87 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e
-# set -x
+set -Eeuo pipefail
+IFS=$'\n\t'
 
 ##### VAR DECLARATION #####
 
 # height and width of terminal window are stored in $LINES and $COLUMNS
-BASHRC_PATH=${USER_HOME}/.bashrc
+readonly BASHRC_PATH="${HOME}/.bashrc"
+readonly TOOLS_TO_INSTALL=(curl xclip git tmux vim jq yq ripgrep shellcheck)
 
 
-##### SCRIPT BEGIN #####
+##### FUNCTIONS #####
+
+function install_packages {
+	printf '%s\n' "[+] Updating apt package lists."
+	sudo apt-get -qq update
+
+	printf '%s\n' "[+] Installing tools"
+	local tool
+	for tool in "${TOOLS_TO_INSTALL[@]}"; do
+	if is_tool_installed "$tool"; then
+	    printf '%s\n' "[-] ${tool} is already available on the system!"
+	else
+	    printf '%s\n' "\n[-] Installing ${tool}"
+	    sudo apt-get -y -qq install "${tool}"
+	    printf '%s\n' "[-] Done"
+	fi
+	done
+
+	printf '%s\n' "[+] Done with installing tools."
+}
 
 
-# current user shell
-# exit if not bash
-# echo "User login shell: ${USER_SHELL}"
-# if [[ ${USER_SHELL} -ne $( which bash ) ]]; then
-#     echo "User not using bash...exiting"
-#     exit 1
-# fi
-# echo
+function check_installed_packages {
+	printf '%s\n' "[+] Performing re-check to see if tools installed"
+	
+	local tool
+	for tool in "${TOOLS_TO_INSTALL[@]}"
+	do
+	    if is_tool_installed "$tool"; then
+		continue
+	    else
+		printf '%s\n' "[-] ${tool} not installed."
+	    fi
+	done
+
+	printf '%s\n' "[+] Done"
+}
+
+
+function configure_bashrc {
+	printf '%s\n' "[+] Making changes to bashrc..."
+
+	# set VISUAL and EDITOR to vim
+	for line in "export VISUAL=vim" "export EDITOR=vim"; do
+		grep -qxF "${line}" "${BASHRC_PATH}" 2>/dev/null || printf '%s\n' "${line}" >> "${BASHRC_PATH}"
+	done
+	
+	printf '%s\n' "Done."
+}
+
 
 # current user info
-echo -e "[+] Current user info:\n$(id)"
-echo
+printf '\n[+] Current user info:\n\t%s' "$(id)"
 
 # check sudo permissions
-echo -e "[+] Current user sudo permissions:\n$(sudo -l)"
-echo
+printf '\n[+] Current user sudo permissions:\n\t%s' "$(sudo -l)"
 
 # system info
-echo "[+] Basic system version info:"
-echo -e "[-] /proc/version\n\"$(</proc/version)\""
-echo -e "[-] uname -a\n\"$(uname -a)\""
-echo -e "[-] /etc/os-release\n\"$(</etc/os-release)\""
-echo
-
-# install basic tools
-declare -a tools_to_install=(curl xclip tmux vim jq yq ripgrep)
-echo -e "[+] Updating apt package lists."
-sudo apt-get -qq update
-print_div
-echo "[+] Installing tools"
-for tool in "${tools_to_install[@]}"
-do
-    if is_tool_installed "$tool"; then
-        echo "[-] $tool is already available on the system!"
-    else
-        echo "\n[-] Installing $tool"
-        sudo apt-get -y -qq install $tool
-        echo "[-] Done"
-    fi
-    print_div
-done
-
-echo "[+] Done with installing tools."
-echo
-
-echo "[+] Performing re-check to see if tools installed"
-for tool in "${tools_to_install[@]}"
-do
-    if is_tool_installed "$tool"; then
-        continue
-    else
-        echo "[-] $tool not installed."
-    fi
-    print_div
-done
-echo "[+] Done"
-
-print_div
+printf '\n[+] Basic system version info:'
+printf '\n\t[-] /proc/version\n\t  %s' "$(</proc/version)"
+printf '\n\t[-] uname -a\n\t%s' "$(uname -a)"
+printf '\n\t[-] /etc/os-release\n\t%s' "$(</etc/os-release)"
 
 
-##### BASHRC CHANGES #####
+function main {
+	install_packages
+	check_installed_packages
+	configure_bashrc	
+}
 
-echo "[+] Making required changes to bashrc..."
 
-# setting vim as default editor
-echo "VISUAL=vim" >> ${BASHRC_PATH}
-echo "EDITOR=vim" >> ${BASHRC_PATH}
-
-echo "Done."
+# bash source guard
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+	main "$@"
+fi
