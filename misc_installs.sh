@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# THIS FILE CONTAINS FUNCTIONS TO INSTALL TOOLS WHICH I CANT/DONT WANT TO 
+# USE APT FOR.
 
 function get_lazydocker {
     DIR=/usr/local/bin curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash

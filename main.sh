@@ -3,16 +3,18 @@
 set -Eeuo pipefail
 IFS=$'\n\t'
 
+
 ##### VAR DECLARATION #####
 
-# height and width of terminal window are stored in $LINES and $COLUMNS
 readonly BASHRC_PATH="${HOME}/.bashrc"
+readonly DOTFILES_PATH="${HOME}/dotfiles"
 readonly TOOLS_TO_INSTALL=(curl xclip git tmux vim jq yq ripgrep shellcheck)
 
 
 ##### FUNCTIONS #####
 
 function install_packages {
+
 	printf '%s\n' "[+] Updating apt package lists."
 	sudo apt-get -qq update
 
@@ -29,11 +31,13 @@ function install_packages {
 	done
 
 	printf '%s\n' "[+] Done with installing tools."
+
 }
 
 
 function check_installed_packages {
-	printf '%s\n' "[+] Performing re-check to see if tools installed"
+
+	printf '%s\n' "[+] Performing check to see if tools installed"
 	
 	local tool
 	for tool in "${TOOLS_TO_INSTALL[@]}"
@@ -46,38 +50,53 @@ function check_installed_packages {
 	done
 
 	printf '%s\n' "[+] Done"
+
 }
 
 
 function configure_bashrc {
-	printf '%s\n' "[+] Making changes to bashrc..."
 
-	# set VISUAL and EDITOR to vim
-	for line in "export VISUAL=vim" "export EDITOR=vim"; do
-		grep -qxF "${line}" "${BASHRC_PATH}" 2>/dev/null || printf '%s\n' "${line}" >> "${BASHRC_PATH}"
-	done
-	
+	printf '%s\n' "[+] Making changes to bashrc..."
+	# TODO: add all vars defined in bashrc/env.sh			
 	printf '%s\n' "Done."
+
 }
 
 
-# current user info
-printf '\n[+] Current user info:\n\t%s' "$(id)"
+function show_user_info {
 
-# check sudo permissions
-printf '\n[+] Current user sudo permissions:\n\t%s' "$(sudo -l)"
+	# current user info
+	printf '\n[+] Current user info:\n\t%s' "$(id)"
 
-# system info
-printf '\n[+] Basic system version info:'
-printf '\n\t[-] /proc/version\n\t  %s' "$(</proc/version)"
-printf '\n\t[-] uname -a\n\t%s' "$(uname -a)"
-printf '\n\t[-] /etc/os-release\n\t%s' "$(</etc/os-release)"
+	# check sudo permissions
+	printf '\n[+] Current user sudo permissions:\n\t%s' "$(sudo -l)"
+
+	# system info
+	printf '\n[+] Basic system version info:'
+	printf '\n\t[-] /proc/version\n\t  %s' "$(</proc/version)"
+	printf '\n\t[-] uname -a\n\t%s' "$(uname -a)"
+	printf '\n\t[-] /etc/os-release\n\t%s' "$(</etc/os-release)"
+
+}
+
+
+function get_dotfiles {
+
+	printf '\n%s' "[+] Cloning dotfiles repo to \"${DOTFILES_PATH}\""
+	git clone git@github.com:eXpl017/dotfiles.git "${DOTFILES_PATH}"
+	printf '\n%s' "[+] Done"
+
+}
 
 
 function main {
+
 	install_packages
 	check_installed_packages
-	configure_bashrc	
+	configure_bashrc
+	show_user_info
+	get_dotfiles
+
 }
 
 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # THIS FILE CONTAINS HELPER FUNCTIONS USED BY INSTALLERS/SETUP SCRIPTS
 
@@ -15,7 +15,8 @@ function print_div {
 
 # to check if command is installed on the system
 function is_tool_installed {
-    command -v "$1" >/dev/null 2>&1
+    local tool="$1"
+    command -v "${tool}" >/dev/null 2>&1
 }
 
 # to create new ssh keys
@@ -26,7 +27,7 @@ function create_ssh_keys {
 	printf '\n%s' "[+] Creating SSH keypair"
 
 	if [[ ! -f "${dir_name}/${key_name}" ]]; then
-		printf '\n\t%s' "[-] Creating Github ssh keys at ${dir_name}/${key_name}. Please add the public key to Github."
+		printf '\n\t%s' "[-] Creating ssh keys at \"${dir_name}/${key_name}\"."
 		ssh-keygen -t ecdsa -b 521 -f "${dir_name}/${key_name}"
 		printf '\n\t%s' "[-] Done"
 	else
